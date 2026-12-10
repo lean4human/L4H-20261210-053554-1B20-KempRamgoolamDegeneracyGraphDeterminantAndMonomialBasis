@@ -24,6 +24,30 @@
           "value": "该分解给出基变换行列式的消失因子及其重数。同父节点的标签互异时，行列式非零，因此可由生成元的单项式恢复各叶节点的投影元。"
         }
       },
+      "review": {
+        "boundary_cases": "At depth one the comparison of successive positive layers is empty. The first exponent runs through zero to D_1 minus one. A bottom-layer sibling pair has one empty tail, and an empty survivor set contributes no exponent columns.",
+        "correspondence": {
+          "conclusion": "There is a leaf-to-column bijection, the determinant is the prescribed product up to sign with the stated multiplicities, and the actual monomials form a basis with both coordinate formulas.",
+          "correspondence": "Lean indices in Fin L are one below the paper’s positive layer indices. Root retention imposes the first exponent bound. Permuting columns changes the determinant only by an overall sign and preserves inverse coefficients after undoing the matching index permutation.",
+          "definitions": "The root and surjective parent maps encode the positive child blocks. Bottom-up survival gives the bounded exponent tuples and the two-root count. Ancestor labels give the matrix entries and the descendant sums give the generators.",
+          "hypotheses": "Depth is positive, layer sizes grow strictly from layer one, and complex labels separate siblings. The algebra clause uses any complex commutative algebra with a complete orthogonal idempotent basis indexed by the leaves.",
+          "reviewer": "site-review-_Fa0fl5-ASa-AkCqy0U_aI7YTq1xR8vWmJNPZDQVgBI",
+          "scope": "The target covers the graph formulation of all three related conjectures in the fixed v2 paper. Proposition 1 supplies the square count. Complexity, graph enumeration, quotient presentations, generator-order invariants, matrix-unit applications and character asymptotics occur in separate passages.",
+          "source_statement": "The Monomial Basis Conjecture is (3.6) on p. 13. The two determinant conjectures are (6.10)–(6.12) on pp. 23–24. The leaf matrix is (6.7)–(6.9), and the two expansions are (2.27) on p. 11."
+        },
+        "dependencies": "The determinant uses the leaf-path matrix and column count. Sibling separation makes every difference nonzero, so the factorization makes that matrix invertible. Completeness and orthogonality identify its columns with the actual generator monomials in the projector basis.",
+        "domains": "Finite nonempty layers have one root and a surjective map from each child layer to its parent layer. Positive integer thresholds and complex labels match the corresponding domains of the paper.",
+        "evidence": {
+          "audit_sha256": "995da90102d4766ab427bb9266c99aab9ac6de46c2ae0cbc92933531fdd18093",
+          "owner_pull_request": 1,
+          "proposal_sha256": "a1a135a02fef831f102b8ff4d135d112b745bcdc804b2b0733bd3430503283cb"
+        },
+        "nonvacuity": "Start with two children of the root, then give every node a child and add one extra child at each subsequent layer. Choose distinct complex labels within each fiber and take the complex algebra of functions on the leaves with its coordinate idempotents.",
+        "preparer": "site-publication-22bb635579acb8cbb23481d0a9f0dd22383648ee",
+        "reviewer": "site-review-_Fa0fl5-ASa-AkCqy0U_aI7YTq1xR8vWmJNPZDQVgBI",
+        "source_sha256": "9972ca863595ea1088424fc8d7947151a1704e5a5619327c8da271b97dc0a82b",
+        "target_digest": "5911fae7c6b2e5e1c59e612e3f53d6a1614713e515d1656905bc6fee9a2da8cf"
+      },
       "source": {
         "authors": [
           "Garreth Kemp",
@@ -35,7 +59,7 @@
         "revision": "22bb635579acb8cbb23481d0a9f0dd22383648ee",
         "sha256": "9972ca863595ea1088424fc8d7947151a1704e5a5619327c8da271b97dc0a82b"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "5911fae7c6b2e5e1c59e612e3f53d6a1614713e515d1656905bc6fee9a2da8cf"
     }
   }
