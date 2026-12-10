@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-053554-1B20-KempRamgoolamDegeneracyGraphDeterminantAndMonomialBasis",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For each pair $p<q$ in $V_i$ with the same parent, truncate $T$ to the two vertices $p,q$ and all their descendants, retaining the edges among those vertices. Let $e(i,p,q)$ be the number of tails $(d_{i+1},\\dots,d_L)$, with $1\\le d_j\\le d_j^{\\max}$, for which both $p$ and $q$ survive in the truncated graph. At $i=L$ the empty tail contributes one.\n\nProve that $M$ is square, that every $e(i,p,q)$ is positive, and that for any ordering of the exponent columns its determinant is\n$$\n\\det M=\\pm\\prod_{i=1}^{L}\\ \\prod_{\\substack{p,q\\in V_i,\\ p<q\\\\p,q\\text{ have the same parent}}}\n   \\bigl(x_p^{(i)}-x_q^{(i)}\\bigr)^{e(i,p,q)}.\n$$\n\nLet $A$ be any commutative complex algebra with a basis $(P_b)_{b\\in V_L}$ of orthogonal idempotents summing to $1$. Define\n$$\nC_i=\\sum_{a\\in V_i}x_a^{(i)}\\sum_{\\substack{b\\in V_L\\\\a_i(b)=a}} P_b,\\qquad\nC^m=\\prod_{i=1}^{L}C_i^{m_i}.\n$$\nProve that $(C^m)_{m\\in\\mathcal M(T)}$ is a basis of $A$ and that the two changes of basis are\n$$\nC^m=\\sum_{b\\in V_L}M_{b,m}P_b,\\qquad\nP_b=\\sum_{m\\in\\mathcal M(T)}(M^{-1})_{m,b}C^m.\n$$",
+          "title": "Kemp–Ramgoolam conjectures on degeneracy graph determinants and monomial bases",
+          "value": "The factorization gives the exact vanishing factors and multiplicities of the change-of-basis determinant. Its nonvanishing under sibling label separation allows the leaf projectors to be recovered from monomials in the generators."
+        },
+        "zh": {
+          "statement": "对 $V_i$ 中有共同父节点且满足 $p<q$ 的每一对节点，取由 $p,q$、它们的所有后代及这些节点间的原有边构成的截断图。令 $e(i,p,q)$ 为使 $p,q$ 在该截断图中均被保留的阈值尾列 $(d_{i+1},\\dots,d_L)$ 的个数，其中 $1\\le d_j\\le d_j^{\\max}$。当 $i=L$ 时，唯一的空尾列贡献 $1$。\n\n证明 $M$ 是方阵，每个 $e(i,p,q)$ 都是正整数，且对指数列的任意排序都有\n$$\n\\det M=\\pm\\prod_{i=1}^{L}\\ \\prod_{\\substack{p,q\\in V_i,\\ p<q\\\\p,q\\text{ 有共同父节点}}}\n   \\bigl(x_p^{(i)}-x_q^{(i)}\\bigr)^{e(i,p,q)}.\n$$\n\n设 $A$ 为任意交换复代数，具有由两两正交的幂等元组成且总和为 $1$ 的基 $(P_b)_{b\\in V_L}$。定义\n$$\nC_i=\\sum_{a\\in V_i}x_a^{(i)}\\sum_{\\substack{b\\in V_L\\\\a_i(b)=a}} P_b,\\qquad\nC^m=\\prod_{i=1}^{L}C_i^{m_i}.\n$$\n证明 $(C^m)_{m\\in\\mathcal M(T)}$ 是 $A$ 的一组基，且两向基变换为\n$$\nC^m=\\sum_{b\\in V_L}M_{b,m}P_b,\\qquad\nP_b=\\sum_{m\\in\\mathcal M(T)}(M^{-1})_{m,b}C^m.\n$$",
+          "title": "Kemp–Ramgoolam 简并图行列式与单项式基猜想",
+          "value": "该分解给出基变换行列式的消失因子及其重数。同父节点的标签互异时，行列式非零，因此可由生成元的单项式恢复各叶节点的投影元。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Garreth Kemp",
+          "Sanjaye Ramgoolam"
+        ],
+        "locator": "arXiv:2603.05259v2, §3.1–3.2, pp. 12–13, (3.1)–(3.6), and §6, pp. 22–24, (6.7)–(6.12). The projector expansions are in §2.3, p. 11, (2.27).",
+        "path": "README.md",
+        "prior_credit": "Kemp and Ramgoolam prove the column count for arbitrary depth in Proposition 1 (§4) and construct the change of basis for one and two layers in §5. They state the arbitrary-depth determinant predictions in §6 and provide computational checks in Appendix A.",
+        "revision": "22bb635579acb8cbb23481d0a9f0dd22383648ee",
+        "sha256": "9972ca863595ea1088424fc8d7947151a1704e5a5619327c8da271b97dc0a82b"
+      },
+      "state": "preparing",
+      "target_digest": "5911fae7c6b2e5e1c59e612e3f53d6a1614713e515d1656905bc6fee9a2da8cf"
+    }
+  }
 }
