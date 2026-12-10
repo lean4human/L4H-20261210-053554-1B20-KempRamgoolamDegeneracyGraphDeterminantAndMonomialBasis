@@ -1,0 +1,121 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Depth one uses the same root and sibling distinctions and imposes no strict comparison between positive layer sizes.",
+      "clause": "layered-tree",
+      "conclusion": "The parent maps and labels supply precisely the data of the layered graph used for the conjectures. A first-layer node relabeling arranges the first child counts into the paper’s increasing partition order.",
+      "definitions": "A child belongs to exactly one parent fiber because the parent is a function. The sole node at layer zero makes the first positive layer a single sibling fiber.",
+      "dependencies": "Sections 2.1–2.2 use positive block sizes and labels separating the nodes of each block. The finite index order supplies the pair ordering used in the product.",
+      "hypotheses": "Surjectivity gives every parent at least one child. The strict inequalities at Target line 110 start with D_1<D_2, and labels lie in the complex numbers.",
+      "nonvacuity": "A root with two distinct labeled children satisfies the depth-one hypotheses. Larger depths are obtained by giving each node a child and adding an extra child at each subsequent level.",
+      "quantifiers": "The target ranges over every positive depth n+1 and every tree at that depth. Sibling separation holds for all node pairs in all positive layers.",
+      "scope_and_credit": "Kemp and Ramgoolam introduce the algebraic setup with a minimal generating set in section 2. Their determinant section and Appendix A range over graph data with strict size growth and locally distinct labels. The frozen target uses that graph formulation.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At depth L the recursion returns the whole leaf layer. An earlier threshold larger than every surviving child count makes that layer empty for the tail.",
+      "clause": "surviving-vertices",
+      "conclusion": "The resulting finite set is the set S in the paper, with superscript equal to the current layer and subscript listing exclusively the later thresholds.",
+      "definitions": "At a nonbottom node, the recurrence filters the retained children by parent and compares their count to the threshold of the next layer. The preceding layer determines the global maximum child count in lines 35–39.",
+      "dependencies": "The parent fibers define the intersections with the next retained layer in the paper. The recursion terminates because each call advances the layer.",
+      "hypotheses": "The threshold coordinates used for columns and multiplicities are positive integers bounded by the full-tree maxima. The recursion applies the child condition in the finite rooted tree.",
+      "nonvacuity": "The all-ones tail retains every node because every nonbottom node has a child and all leaves are retained.",
+      "quantifiers": "For every depth, threshold assignment and current layer i, the recursion defines the retained vertices in that layer.",
+      "scope_and_credit": "Kemp and Ramgoolam define these sets in section 3.1, (3.1)–(3.4), using the child blocks from section 2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "If the tail has no survivors there are no choices of the first exponent. At depth one the later tail is empty and the first exponent ranges from zero to D_1 minus one.",
+      "clause": "admissible-columns",
+      "conclusion": "The resulting subtype consists of exactly the allowed exponent tuples. Distinct later tails give different tuples by the threshold-minus-one relation.",
+      "definitions": "A Lean coordinate m_i has bound maxChildren and gives threshold m_i+1. The unique root survives exactly when this first threshold is at most the number of surviving first-layer nodes.",
+      "dependencies": "The exponent subtype depends on the finite local child bounds and on the retained-vertex recursion. The definition uses the induced set of tuples without arithmetic assumptions on the labels.",
+      "hypotheses": "The first layer consists entirely of children of the unique root, so maxChildren for the first coordinate equals D_1. The bound from surviving first-layer nodes is at most D_1.",
+      "nonvacuity": "The tuple of all zero exponents corresponds to all thresholds being one. It belongs to the column set by the no-terminal-node condition before the last layer.",
+      "quantifiers": "For each choice of later positive thresholds in their respective ranges, the manuscript includes every first exponent from zero up to the bound for that tail.",
+      "scope_and_credit": "Kemp and Ramgoolam prescribe these exponents in (3.5)–(3.6) and state the single-layer list separately in (3.8).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The ancestor at layer L is the leaf itself. A zero exponent contributes a factor of one, including at a zero complex label.",
+      "clause": "leaf-matrix",
+      "conclusion": "The row index is the leaf and the column index is the exponent. The extra equivalence argument in matrix reindexes the column by a leaf.",
+      "definitions": "Lean ancestor takes successive parents of the leaf until the specified layer is reached. Its labels are raised to the corresponding exponents and multiplied over positive layers.",
+      "dependencies": "The definition uses ancestor at lines 24–33 and entry at lines 66–69. Lines 85–87 turn the leaf-by-column matrix into the square matrix through the chosen bijection.",
+      "hypotheses": "The parent maps give each bottom vertex a unique path to the root, and labels on that path are complex numbers.",
+      "nonvacuity": "Both leaf and exponent types are inhabited under the graph conditions. The column of all zero exponents has every entry equal to one.",
+      "quantifiers": "For each bottom vertex b and each admissible exponent tuple m, one matrix entry is specified.",
+      "scope_and_credit": "The authors specify the ancestor path in (6.4)–(6.6) and the coefficients of the projector expansion in (6.7)–(6.9).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At depth one the D_1 leaf rows match the D_1 ordinary powers beginning with the unit monomial.",
+      "clause": "square-count",
+      "conclusion": "The bijection encodes the equality of the two finite cardinalities and provides an ordering of columns indexed by the ordered leaves.",
+      "definitions": "The row cardinality is D_L. The column cardinality is the sum of the numbers of surviving first-layer nodes over all tail thresholds.",
+      "dependencies": "Proposition 1 establishes the count before the determinant conjecture. Its cardinality equality can supply the equivalence used in Lean.",
+      "hypotheses": "The graph uses the given positive layer counts and surjective parent maps. No invertibility hypothesis is used to require that the number of columns equal the number of leaves.",
+      "nonvacuity": "The graph conditions yield at least one leaf by following children from the root. The zero exponent tuple also gives at least one column.",
+      "quantifiers": "For every valid tree there exists a bijection from the finite leaf type to the finite type of exponents.",
+      "scope_and_credit": "The square count is an existing result by Kemp and Ramgoolam in section 4, Proposition 1, equation (4.1). Section 6 uses that count to specify the size of M.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "With a bottom-layer pair every exponent coordinate is fixed and both leaves survive, so the exponent is one. A parent fiber with at most one node contains no sibling pair.",
+      "clause": "two-root-multiplicity",
+      "conclusion": "The cardinality agrees with the number of tails for which the retained set in the truncated top layer has size two. The fixed earlier coordinates ensure every tail is counted once.",
+      "definitions": "The Lean filter fixes all exponent coordinates through the pair layer to zero. Positions strictly below the pair vary freely subject to the corresponding child maxima and encode the tail by adding one.",
+      "dependencies": "The survival status at a node depends only on descendants, so restricting to the two complete descendant subtrees preserves that status. Bounds in the original tree include all successful tails, since one above a truncation maximum cannot retain both roots.",
+      "hypotheses": "The two-root induced forest preserves every descendant and every outgoing child edge of any kept vertex above the bottom. Starting survival at the pair layer uses only descendant thresholds.",
+      "nonvacuity": "Every relevant child bound is at least one. The all-ones tail retains both roots, giving positivity for every sibling pair.",
+      "quantifiers": "For each positive layer and ordered sibling pair, count each in-range later threshold tail for which both fixed endpoints survive.",
+      "scope_and_credit": "The structural count is Determinant Conjecture 2 of Kemp and Ramgoolam, (6.11)–(6.12), p. 24. The paper explicitly observes positivity using the tail of all ones.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A layer with no sibling pair contributes an empty product of one. In the single-layer case every relevant exponent is one, giving the Vandermonde formula up to sign.",
+      "clause": "signed-factorization",
+      "conclusion": "The determinant is the product up to one overall sign. The target also states positivity for the same pairs and multiplicity one at the last layer.",
+      "definitions": "The product ranges over positive layers and over each ordered pair p<q sharing a parent. The factor is the first endpoint label minus the second endpoint label raised to the prescribed count.",
+      "dependencies": "The formula uses matrix at lines 85–87 and factorProduct at lines 80–83. Reindexing columns multiplies the determinant by a permutation sign, so the existential encoding yields the manuscript’s ordering-independent statement.",
+      "hypotheses": "Sibling separation makes all the indexed differences nonzero. The size hypothesis and positive-depth tree are those of the frozen manuscript and section 6.",
+      "nonvacuity": "The singly rooted one-layer graph with two differently labeled leaves has one difference factor. Consequently the condition tests an actual factorization even in the first nontrivial case.",
+      "quantifiers": "For each valid tree the target chooses a column equivalence and a single sign for the determinant. Every other ordering differs by a column permutation with sign plus or minus one.",
+      "scope_and_credit": "The sign and product are Determinant Conjecture 1, equation (6.10). Combining it with Conjecture 2 fixes the powers. Computations in the paper check examples through five layers.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At the bottom layer each ancestor fiber is a singleton, and the zero exponent tuple evaluates to the algebra unit.",
+      "clause": "projectors-and-generators",
+      "conclusion": "The resulting product is an actual element of the original algebra, and the basis clause specifies this very element at each column.",
+      "definitions": "The node projector sums the leaf projectors with that node as ancestor. The generator weights the node projectors by their complex labels. A monomial is the product of generators in the specified powers.",
+      "dependencies": "The generator definition uses the leaf ancestor and the node-projector sum. Orthogonality isolates the leaf projector when multiplying by its generator, with coefficient given by the label of the leaf’s ancestor.",
+      "hypotheses": "The basis condition selects a finite complex basis of idempotents, distinct basis elements multiply to zero, and the sum is one. These are the CASS projector data in the paper.",
+      "nonvacuity": "The algebra of all complex-valued functions on the leaf set with pointwise multiplication has exactly such a basis of coordinate idempotents.",
+      "quantifiers": "The algebra clause ranges over all complex commutative algebras and all leaf-indexed bases satisfying the complete orthogonal idempotent condition.",
+      "scope_and_credit": "The projector multiplication and completeness appear in (2.3)–(2.4), the refinement and weights in (2.18)–(2.19), and the monomial product in (2.25)–(2.26).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At depth one this is the basis of successive powers described by (3.8). The formulas use the same indexing convention also for a single leaf and its unit projector.",
+      "clause": "monomial-basis-and-expansions",
+      "conclusion": "The target requires a full basis and both coordinate directions. The inverse’s e.symm index restores the exponent row after choosing the column ordering.",
+      "definitions": "Each basis entry is literally the product of the prescribed generator powers. Forward coordinates are M with leaf row and exponent column. Inverse coordinates have exponent row and leaf column.",
+      "dependencies": "The determinant yields invertibility. The equality with literal monomials uses the generator’s projective eigenvalue, and the inverse reindexing follows from undoing the same column permutation.",
+      "hypotheses": "Orthogonality and completeness of the original basis allow scalar coefficients to be recovered from the generator’s leaf eigenvalues. The ordered sibling factors are all nonzero.",
+      "nonvacuity": "Coordinate idempotents in the finite product algebra give explicit instances, including two labeled leaves and the monomials with exponents zero and one.",
+      "quantifiers": "For any algebra and complete orthogonal idempotent basis P, there is a basis indexed by the admissible exponent tuples. The forward equation holds at every tuple and the inverse at every leaf.",
+      "scope_and_credit": "The basis assertion belongs to Kemp and Ramgoolam’s (3.6), while both displayed coordinate formulas are in (2.27). Section 5 provides the one-layer and two-layer cases.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "a1a135a02fef831f102b8ff4d135d112b745bcdc804b2b0733bd3430503283cb",
+  "repository": "lean4human/L4H-20261210-053554-1B20-KempRamgoolamDegeneracyGraphDeterminantAndMonomialBasis",
+  "reviewer_operation": "site-review-_Fa0fl5-ASa-AkCqy0U_aI7YTq1xR8vWmJNPZDQVgBI",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "I compared the full frozen mathematical manuscript and target with arXiv:2603.05259v2. The clauses account for the root, child blocks, sibling distinctness and size growth in sections 2 and 6, threshold recursion and column selection in (3.1)–(3.6), the leaf-path entries in (6.7)–(6.9), square count in (4.1), signed product and all multiplicity requirements in (6.10)–(6.12), and the actual monomial basis with both expansions in (2.27). The paper also states subquestions and research directions outside this conjunction in sections 1, 7, 8 and 9.",
+  "source_digest": "9972ca863595ea1088424fc8d7947151a1704e5a5619327c8da271b97dc0a82b",
+  "target_id": "proposition"
+}

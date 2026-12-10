@@ -1,0 +1,124 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $L\\ge 1$ and let $T$ be a finite rooted tree with layers $V_0,\\dots,V_L$, where $V_0$ consists of one root and every vertex in layers $0,\\dots,L-1$ has a child. Write $D_i=|V_i|$ and assume $D_1<\\cdots<D_L$. Give each layer a linear order. Each vertex $p\\in V_i$ for $i\\ge1$ has a label $x_p^{(i)}\\in\\mathbb C$, and distinct vertices with the same parent have distinct labels.",
+      "id": "layered-tree",
+      "lean_fragment": "structure KempRamgoolamGraph (L : ℕ) where\n  size : Fin (L + 1) → ℕ\n  root_size : size 0 = 1\n  parent : (i : Fin L) → Fin (size i.succ) → Fin (size i.castSucc)\n  parent_surjective : ∀ i, Function.Surjective (parent i)\n  label : (i : Fin L) → Fin (size i.succ) → ℂ\n  sibling_injective : ∀ (i : Fin L) (p q : Fin (size i.succ)),\n    parent i p = parent i q → label i p = label i q → p = q",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a threshold tail $d_{i+1},\\dots,d_L$, define the surviving vertices in $V_i$ recursively. All vertices of $V_L$ survive. A vertex of $V_j$ survives when at least $d_{j+1}$ of its children survive in $V_{j+1}$. Write $S^{(i)}_{d_{i+1},\\dots,d_L}$ for the resulting set in $V_i$. For $j\\ge1$, let $d_j^{\\max}$ be the largest number of children of a vertex in $V_{j-1}$.",
+      "id": "surviving-vertices",
+      "lean_fragment": "def KempRamgoolamGraph.retained {L : ℕ} (T : KempRamgoolamGraph L)\n    (d : Fin L → ℕ) (i : ℕ) (hi : i ≤ L) : Finset (T.Node ⟨i, Nat.lt_succ_of_le hi⟩) :=\n  if h : i < L then\n    let children := T.retained d (i + 1) (Nat.succ_le_of_lt h)\n    Finset.univ.filter fun a =>\n      d ⟨i, h⟩ ≤ (children.filter fun b => T.parent ⟨i, h⟩ b = a).card\n  else Finset.univ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each tuple $1\\le d_i\\le d_i^{\\max}$ for $2\\le i\\le L$, take the exponent tuples $m=(m_1,d_2-1,\\dots,d_L-1)$ with $0\\le m_1<|S^{(1)}_{d_2,\\dots,d_L}|$. Let $\\mathcal M(T)$ be the union of these exponent tuples.",
+      "id": "admissible-columns",
+      "lean_fragment": "abbrev KempRamgoolamGraph.Exponents {L : ℕ} (T : KempRamgoolamGraph L) :=\n  (i : Fin L) → Fin (T.maxChildren i)\n\n/-- For each exponent tuple, raise each component by one to obtain its thresholds.\n    Keeping the root imposes the first-layer count in (3.5). -/\ndef KempRamgoolamGraph.columnSet {L : ℕ} (T : KempRamgoolamGraph L) :\n    Finset T.Exponents :=\n  Finset.univ.filter fun m =>\n    0 < (T.retained (fun i => (m i).val + 1) 0 (Nat.zero_le L)).card\n\nabbrev KempRamgoolamGraph.Column {L : ℕ} (T : KempRamgoolamGraph L) :=\n  ↥(T.columnSet)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $b\\in V_L$, write $a_i(b)$ for its ancestor in $V_i$, with $a_L(b)=b$. The matrix with leaf rows and exponent columns has entries\n$$\nM_{b,m}=\\prod_{i=1}^{L}\\bigl(x_{a_i(b)}^{(i)}\\bigr)^{m_i}.\n$$",
+      "id": "leaf-matrix",
+      "lean_fragment": "noncomputable def KempRamgoolamGraph.entry {L : ℕ} (T : KempRamgoolamGraph L)\n    (b : T.Leaf) (m : T.Column) : ℂ :=\n  ∏ i : Fin L,\n    T.label i (T.ancestor (i.val + 1) (Nat.succ_le_of_lt i.isLt) b) ^ (m.val i).val",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that $M$ is square",
+      "id": "square-count",
+      "lean_fragment": "    ∃ e : T.Leaf ≃ T.Column,",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each pair $p<q$ in $V_i$ with the same parent, truncate $T$ to the two vertices $p,q$ and all their descendants, retaining the edges among those vertices. Let $e(i,p,q)$ be the number of tails $(d_{i+1},\\dots,d_L)$, with $1\\le d_j\\le d_j^{\\max}$, for which both $p$ and $q$ survive in the truncated graph. At $i=L$ the empty tail contributes one.",
+      "id": "two-root-multiplicity",
+      "lean_fragment": "noncomputable def KempRamgoolamGraph.multiplicity {L : ℕ} (T : KempRamgoolamGraph L)\n    (i : Fin L) (p q : T.Node i.succ) : ℕ := by\n  classical\n  exact (Finset.univ.filter fun m : T.Exponents =>\n    let roots := T.retained (fun j => (m j).val + 1) (i.val + 1) (Nat.succ_le_of_lt i.isLt)\n    (∀ j : Fin L, j ≤ i → (m j).val = 0) ∧ p ∈ roots ∧ q ∈ roots).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that $M$ is square, that every $e(i,p,q)$ is positive, and that for any ordering of the exponent columns its determinant is\n$$\n\\det M=\\pm\\prod_{i=1}^{L}\\ \\prod_{\\substack{p,q\\in V_i,\\ p<q\\\\p,q\\text{ have the same parent}}}\n   \\bigl(x_p^{(i)}-x_q^{(i)}\\bigr)^{e(i,p,q)}.\n$$",
+      "id": "signed-factorization",
+      "lean_fragment": "    ∃ e : T.Leaf ≃ T.Column,\n      (∃ s : ℤ, (s = 1 ∨ s = -1) ∧ (T.matrix e).det = (s : ℂ) * T.factorProduct) ∧\n      (∀ (i : Fin (n + 1)) (p q : T.Node i.succ),\n        p < q → T.parent i p = T.parent i q →\n        0 < T.multiplicity i p q ∧ (i.val = n → T.multiplicity i p q = 1)) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $A$ be any commutative complex algebra with a basis $(P_b)_{b\\in V_L}$ of orthogonal idempotents summing to $1$. Define\n$$\nC_i=\\sum_{a\\in V_i}x_a^{(i)}\\sum_{\\substack{b\\in V_L\\\\a_i(b)=a}} P_b,\\qquad\nC^m=\\prod_{i=1}^{L}C_i^{m_i}.\n$$",
+      "id": "projectors-and-generators",
+      "lean_fragment": "noncomputable def KempRamgoolamGraph.nodeProjector {L : ℕ} (T : KempRamgoolamGraph L)\n    {A : Type u} [CommRing A] [Algebra ℂ A] (P : Module.Basis T.Leaf ℂ A)\n    (i : Fin L) (a : T.Node i.succ) : A :=\n  ∑ b : T.Leaf with T.ancestor (i.val + 1) (Nat.succ_le_of_lt i.isLt) b = a, P b\n\n/-- Weight each level projector by the label of its node. -/\nnoncomputable def KempRamgoolamGraph.generator {L : ℕ} (T : KempRamgoolamGraph L)\n    {A : Type u} [CommRing A] [Algebra ℂ A] (P : Module.Basis T.Leaf ℂ A)\n    (i : Fin L) : A :=\n  ∑ a : T.Node i.succ, T.label i a • T.nodeProjector P i a\n\nnoncomputable def KempRamgoolamGraph.monomial {L : ℕ} (T : KempRamgoolamGraph L)\n    {A : Type u} [CommRing A] [Algebra ℂ A] (P : Module.Basis T.Leaf ℂ A)\n    (m : T.Column) : A :=\n  ∏ i : Fin L, (T.generator P i) ^ (m.val i).val",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that $(C^m)_{m\\in\\mathcal M(T)}$ is a basis of $A$ and that the two changes of basis are\n$$\nC^m=\\sum_{b\\in V_L}M_{b,m}P_b,\\qquad\nP_b=\\sum_{m\\in\\mathcal M(T)}(M^{-1})_{m,b}C^m.\n$$",
+      "id": "monomial-basis-and-expansions",
+      "lean_fragment": "      ∀ (A : Type u) [CommRing A] [Algebra ℂ A]\n        (P : Module.Basis T.Leaf ℂ A),\n        CompleteOrthogonalIdempotents (fun b => P b) →\n        ∃ B : Module.Basis T.Column ℂ A,\n          (∀ m, B m = T.monomial P m) ∧\n          (∀ m, T.monomial P m = ∑ b : T.Leaf, T.entry b m • P b) ∧\n          (∀ b, P b = ∑ m : T.Column, (T.matrix e)⁻¹ (e.symm m) b • B m)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-22bb635579acb8cbb23481d0a9f0dd22383648ee",
+  "reading": {
+    "en": {
+      "contribution": "The target states the determinant as a signed product of sibling label differences, computes the multiplicities by retaining both roots in a truncated tree, and asks for the prescribed monomials to form a basis with both coordinate expansions.",
+      "credit": "Garreth Kemp and Sanjaye Ramgoolam state the three arbitrary-depth conjectures in arXiv:2603.05259v2. Their Proposition 1 proves the column count for every depth and Section 5 proves the monomial basis construction for one and two layers.",
+      "motivation": "A sequence of generators of a finite commutative semisimple algebra successively splits the common eigenspaces. The resulting tree records which eigenvalues coincide within each earlier joint eigenspace.",
+      "statement": "For each pair $p<q$ in $V_i$ with the same parent, truncate $T$ to the two vertices $p,q$ and all their descendants, retaining the edges among those vertices. Let $e(i,p,q)$ be the number of tails $(d_{i+1},\\dots,d_L)$, with $1\\le d_j\\le d_j^{\\max}$, for which both $p$ and $q$ survive in the truncated graph. At $i=L$ the empty tail contributes one.\n\nProve that $M$ is square, that every $e(i,p,q)$ is positive, and that for any ordering of the exponent columns its determinant is\n$$\n\\det M=\\pm\\prod_{i=1}^{L}\\ \\prod_{\\substack{p,q\\in V_i,\\ p<q\\\\p,q\\text{ have the same parent}}}\n   \\bigl(x_p^{(i)}-x_q^{(i)}\\bigr)^{e(i,p,q)}.\n$$\n\nLet $A$ be any commutative complex algebra with a basis $(P_b)_{b\\in V_L}$ of orthogonal idempotents summing to $1$. Define\n$$\nC_i=\\sum_{a\\in V_i}x_a^{(i)}\\sum_{\\substack{b\\in V_L\\\\a_i(b)=a}} P_b,\\qquad\nC^m=\\prod_{i=1}^{L}C_i^{m_i}.\n$$\nProve that $(C^m)_{m\\in\\mathcal M(T)}$ is a basis of $A$ and that the two changes of basis are\n$$\nC^m=\\sum_{b\\in V_L}M_{b,m}P_b,\\qquad\nP_b=\\sum_{m\\in\\mathcal M(T)}(M^{-1})_{m,b}C^m.\n$$",
+      "title": "Kemp–Ramgoolam conjectures on degeneracy graph determinants and monomial bases"
+    },
+    "zh": {
+      "contribution": "目标要求将行列式分解为同父节点标签之差的带符号乘积，通过截断图中使两根都保留的阈值尾列计数确定指数，并构造指定的单项式基及其与投影元基之间的双向展开。",
+      "credit": "Garreth Kemp 和 Sanjaye Ramgoolam 在 arXiv:2603.05259v2 提出三条任意深度的猜想。论文命题 1 已证明任意深度的列数，第 5 节已构造一层及两层的单项式基。",
+      "motivation": "有限维交换半单代数逐次加入生成元时，已有的共同特征空间会继续分裂。简并图把各次分裂中的父子关系和特征值记录下来。",
+      "statement": "对 $V_i$ 中有共同父节点且满足 $p<q$ 的每一对节点，取由 $p,q$、它们的所有后代及这些节点间的原有边构成的截断图。令 $e(i,p,q)$ 为使 $p,q$ 在该截断图中均被保留的阈值尾列 $(d_{i+1},\\dots,d_L)$ 的个数，其中 $1\\le d_j\\le d_j^{\\max}$。当 $i=L$ 时，唯一的空尾列贡献 $1$。\n\n证明 $M$ 是方阵，每个 $e(i,p,q)$ 都是正整数，且对指数列的任意排序都有\n$$\n\\det M=\\pm\\prod_{i=1}^{L}\\ \\prod_{\\substack{p,q\\in V_i,\\ p<q\\\\p,q\\text{ 有共同父节点}}}\n   \\bigl(x_p^{(i)}-x_q^{(i)}\\bigr)^{e(i,p,q)}.\n$$\n\n设 $A$ 为任意交换复代数，具有由两两正交的幂等元组成且总和为 $1$ 的基 $(P_b)_{b\\in V_L}$。定义\n$$\nC_i=\\sum_{a\\in V_i}x_a^{(i)}\\sum_{\\substack{b\\in V_L\\\\a_i(b)=a}} P_b,\\qquad\nC^m=\\prod_{i=1}^{L}C_i^{m_i}.\n$$\n证明 $(C^m)_{m\\in\\mathcal M(T)}$ 是 $A$ 的一组基，且两向基变换为\n$$\nC^m=\\sum_{b\\in V_L}M_{b,m}P_b,\\qquad\nP_b=\\sum_{m\\in\\mathcal M(T)}(M^{-1})_{m,b}C^m.\n$$",
+      "title": "Kemp–Ramgoolam 简并图行列式与单项式基猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-053554-1B20-KempRamgoolamDegeneracyGraphDeterminantAndMonomialBasis",
+  "review_scope": {
+    "boundary_cases": "At depth one the comparison of successive positive layers is empty. The first exponent runs through zero to D_1 minus one. A bottom-layer sibling pair has one empty tail, and an empty survivor set contributes no exponent columns.",
+    "correspondence": {
+      "conclusion": "There is a leaf-to-column bijection, the determinant is the prescribed product up to sign with the stated multiplicities, and the actual monomials form a basis with both coordinate formulas.",
+      "correspondence": "Lean indices in Fin L are one below the paper’s positive layer indices. Root retention imposes the first exponent bound. Permuting columns changes the determinant only by an overall sign and preserves inverse coefficients after undoing the matching index permutation.",
+      "definitions": "The root and surjective parent maps encode the positive child blocks. Bottom-up survival gives the bounded exponent tuples and the two-root count. Ancestor labels give the matrix entries and the descendant sums give the generators.",
+      "hypotheses": "Depth is positive, layer sizes grow strictly from layer one, and complex labels separate siblings. The algebra clause uses any complex commutative algebra with a complete orthogonal idempotent basis indexed by the leaves.",
+      "reviewer": "site-review-_Fa0fl5-ASa-AkCqy0U_aI7YTq1xR8vWmJNPZDQVgBI",
+      "scope": "The target covers the graph formulation of all three related conjectures in the fixed v2 paper. Proposition 1 supplies the square count. Complexity, graph enumeration, quotient presentations, generator-order invariants, matrix-unit applications and character asymptotics occur in separate passages.",
+      "source_statement": "The Monomial Basis Conjecture is (3.6) on p. 13. The two determinant conjectures are (6.10)–(6.12) on pp. 23–24. The leaf matrix is (6.7)–(6.9), and the two expansions are (2.27) on p. 11."
+    },
+    "dependencies": "The determinant uses the leaf-path matrix and column count. Sibling separation makes every difference nonzero, so the factorization makes that matrix invertible. Completeness and orthogonality identify its columns with the actual generator monomials in the projector basis.",
+    "domains": "Finite nonempty layers have one root and a surjective map from each child layer to its parent layer. Positive integer thresholds and complex labels match the corresponding domains of the paper.",
+    "nonvacuity": "Start with two children of the root, then give every node a child and add one extra child at each subsequent layer. Choose distinct complex labels within each fiber and take the complex algebra of functions on the leaves with its coordinate idempotents.",
+    "preparer": "site-publication-22bb635579acb8cbb23481d0a9f0dd22383648ee",
+    "reviewer": "site-review-_Fa0fl5-ASa-AkCqy0U_aI7YTq1xR8vWmJNPZDQVgBI",
+    "source_sha256": "9972ca863595ea1088424fc8d7947151a1704e5a5619327c8da271b97dc0a82b",
+    "target_digest": "5911fae7c6b2e5e1c59e612e3f53d6a1614713e515d1656905bc6fee9a2da8cf"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Garreth Kemp",
+      "Sanjaye Ramgoolam"
+    ],
+    "locator": "arXiv:2603.05259v2, §3.1–3.2, pp. 12–13, (3.1)–(3.6), and §6, pp. 22–24, (6.7)–(6.12). The projector expansions are in §2.3, p. 11, (2.27).",
+    "path": "README.md",
+    "prior_credit": "Kemp and Ramgoolam prove the column count for arbitrary depth in Proposition 1 (§4) and construct the change of basis for one and two layers in §5. They state the arbitrary-depth determinant predictions in §6 and provide computational checks in Appendix A.",
+    "revision": "22bb635579acb8cbb23481d0a9f0dd22383648ee",
+    "sha256": "9972ca863595ea1088424fc8d7947151a1704e5a5619327c8da271b97dc0a82b"
+  },
+  "source_digest": "9972ca863595ea1088424fc8d7947151a1704e5a5619327c8da271b97dc0a82b",
+  "sources": {
+    "README.md": {
+      "sha256": "9972ca863595ea1088424fc8d7947151a1704e5a5619327c8da271b97dc0a82b"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators\n\nuniverse u\n\n/-- A layered rooted tree with complex labels that distinguish siblings. -/\nstructure KempRamgoolamGraph (L : ℕ) where\n  size : Fin (L + 1) → ℕ\n  root_size : size 0 = 1\n  parent : (i : Fin L) → Fin (size i.succ) → Fin (size i.castSucc)\n  parent_surjective : ∀ i, Function.Surjective (parent i)\n  label : (i : Fin L) → Fin (size i.succ) → ℂ\n  sibling_injective : ∀ (i : Fin L) (p q : Fin (size i.succ)),\n    parent i p = parent i q → label i p = label i q → p = q\n\nabbrev KempRamgoolamGraph.Node {L : ℕ} (T : KempRamgoolamGraph L)\n    (i : Fin (L + 1)) := Fin (T.size i)\n\nabbrev KempRamgoolamGraph.Leaf {L : ℕ} (T : KempRamgoolamGraph L) :=\n  T.Node (Fin.last L)\n\n/-- The node at level i on the path from a leaf to the root. -/\ndef KempRamgoolamGraph.ancestor {L : ℕ} (T : KempRamgoolamGraph L)\n    (i : ℕ) (hi : i ≤ L) (b : T.Leaf) : T.Node ⟨i, Nat.lt_succ_of_le hi⟩ :=\n  if h : i < L then\n    T.parent ⟨i, h⟩ (T.ancestor (i + 1) (Nat.succ_le_of_lt h) b)\n  else by\n    have heq : i = L := by omega\n    subst i\n    exact b\ntermination_by L - i\ndecreasing_by omega\n\n/-- The maximum number of children of a node in the preceding layer. -/\ndef KempRamgoolamGraph.maxChildren {L : ℕ} (T : KempRamgoolamGraph L)\n    (i : Fin L) : ℕ :=\n  Finset.univ.sup fun a : T.Node i.castSucc =>\n    (Finset.univ.filter fun b => T.parent i b = a).card\n\n/-- Retain every leaf and recursively retain nodes with sufficiently many retained children.\n    The entry at i sets the threshold for children in layer i + 1. -/\ndef KempRamgoolamGraph.retained {L : ℕ} (T : KempRamgoolamGraph L)\n    (d : Fin L → ℕ) (i : ℕ) (hi : i ≤ L) : Finset (T.Node ⟨i, Nat.lt_succ_of_le hi⟩) :=\n  if h : i < L then\n    let children := T.retained d (i + 1) (Nat.succ_le_of_lt h)\n    Finset.univ.filter fun a =>\n      d ⟨i, h⟩ ≤ (children.filter fun b => T.parent ⟨i, h⟩ b = a).card\n  else Finset.univ\ntermination_by L - i\ndecreasing_by omega\n\nabbrev KempRamgoolamGraph.Exponents {L : ℕ} (T : KempRamgoolamGraph L) :=\n  (i : Fin L) → Fin (T.maxChildren i)\n\n/-- For each exponent tuple, raise each component by one to obtain its thresholds.\n    Keeping the root imposes the first-layer count in (3.5). -/\ndef KempRamgoolamGraph.columnSet {L : ℕ} (T : KempRamgoolamGraph L) :\n    Finset T.Exponents :=\n  Finset.univ.filter fun m =>\n    0 < (T.retained (fun i => (m i).val + 1) 0 (Nat.zero_le L)).card\n\nabbrev KempRamgoolamGraph.Column {L : ℕ} (T : KempRamgoolamGraph L) :=\n  ↥(T.columnSet)\n\nnoncomputable def KempRamgoolamGraph.entry {L : ℕ} (T : KempRamgoolamGraph L)\n    (b : T.Leaf) (m : T.Column) : ℂ :=\n  ∏ i : Fin L,\n    T.label i (T.ancestor (i.val + 1) (Nat.succ_le_of_lt i.isLt) b) ^ (m.val i).val\n\n/-- Count threshold tails retaining both roots of the truncation.\n    The earlier positions and the roots' own position are fixed at zero in the exponent tuple. -/\nnoncomputable def KempRamgoolamGraph.multiplicity {L : ℕ} (T : KempRamgoolamGraph L)\n    (i : Fin L) (p q : T.Node i.succ) : ℕ := by\n  classical\n  exact (Finset.univ.filter fun m : T.Exponents =>\n    let roots := T.retained (fun j => (m j).val + 1) (i.val + 1) (Nat.succ_le_of_lt i.isLt)\n    (∀ j : Fin L, j ≤ i → (m j).val = 0) ∧ p ∈ roots ∧ q ∈ roots).card\n\nnoncomputable def KempRamgoolamGraph.factorProduct {L : ℕ} (T : KempRamgoolamGraph L) : ℂ :=\n  ∏ i : Fin L, ∏ p : T.Node i.succ,\n    ∏ q : T.Node i.succ with p < q ∧ T.parent i p = T.parent i q,\n      (T.label i p - T.label i q) ^ T.multiplicity i p q\n\nnoncomputable def KempRamgoolamGraph.matrix {L : ℕ} (T : KempRamgoolamGraph L)\n    (e : T.Leaf ≃ T.Column) : Matrix T.Leaf T.Leaf ℂ :=\n  fun b c => T.entry b (e c)\n\n/-- Sum the leaf projectors under a node. -/\nnoncomputable def KempRamgoolamGraph.nodeProjector {L : ℕ} (T : KempRamgoolamGraph L)\n    {A : Type u} [CommRing A] [Algebra ℂ A] (P : Module.Basis T.Leaf ℂ A)\n    (i : Fin L) (a : T.Node i.succ) : A :=\n  ∑ b : T.Leaf with T.ancestor (i.val + 1) (Nat.succ_le_of_lt i.isLt) b = a, P b\n\n/-- Weight each level projector by the label of its node. -/\nnoncomputable def KempRamgoolamGraph.generator {L : ℕ} (T : KempRamgoolamGraph L)\n    {A : Type u} [CommRing A] [Algebra ℂ A] (P : Module.Basis T.Leaf ℂ A)\n    (i : Fin L) : A :=\n  ∑ a : T.Node i.succ, T.label i a • T.nodeProjector P i a\n\nnoncomputable def KempRamgoolamGraph.monomial {L : ℕ} (T : KempRamgoolamGraph L)\n    {A : Type u} [CommRing A] [Algebra ℂ A] (P : Module.Basis T.Leaf ℂ A)\n    (m : T.Column) : A :=\n  ∏ i : Fin L, (T.generator P i) ^ (m.val i).val\n\n/-- The two determinant conjectures (6.10)–(6.12), the monomial basis conjecture\n    (3.6), and the two changes of coordinates (2.27). -/\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (T : KempRamgoolamGraph (n + 1)),\n    (∀ i : Fin (n + 1), 0 < i.val → T.size i.castSucc < T.size i.succ) →\n    ∃ e : T.Leaf ≃ T.Column,\n      (∃ s : ℤ, (s = 1 ∨ s = -1) ∧ (T.matrix e).det = (s : ℂ) * T.factorProduct) ∧\n      (∀ (i : Fin (n + 1)) (p q : T.Node i.succ),\n        p < q → T.parent i p = T.parent i q →\n        0 < T.multiplicity i p q ∧ (i.val = n → T.multiplicity i p q = 1)) ∧\n      ∀ (A : Type u) [CommRing A] [Algebra ℂ A]\n        (P : Module.Basis T.Leaf ℂ A),\n        CompleteOrthogonalIdempotents (fun b => P b) →\n        ∃ B : Module.Basis T.Column ℂ A,\n          (∀ m, B m = T.monomial P m) ∧\n          (∀ m, T.monomial P m = ∑ b : T.Leaf, T.entry b m • P b) ∧\n          (∀ b, P b = ∑ m : T.Column, (T.matrix e)⁻¹ (e.symm m) b • B m)\n",
+    "state": "preparing",
+    "target_digest": "5911fae7c6b2e5e1c59e612e3f53d6a1614713e515d1656905bc6fee9a2da8cf"
+  },
+  "target_id": "proposition"
+}
