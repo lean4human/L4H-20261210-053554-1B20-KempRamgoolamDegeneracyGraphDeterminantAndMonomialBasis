@@ -129,7 +129,14 @@ private theorem portal_survives {L : ℕ} (T : KempRamgoolamGraph L) (d : Fin L 
       ext w
       simp only [survivingChildren, Finset.mem_filter, Finset.mem_univ, true_and,
         portal_parent]
-      rw [portal_survives T d (i + 1) (Nat.succ_le_of_lt h) w, and_comm]
+      have hnext : Survives (portalTree T) d j.succ w ↔
+          w ∈ T.retained d (i + 1) (Nat.succ_le_of_lt h) :=
+        portal_survives T d (i + 1) (Nat.succ_le_of_lt h) w
+      constructor
+      · rintro ⟨hparent, hsurvives⟩
+        exact ⟨hnext.mp hsurvives, hparent⟩
+      · rintro ⟨hretained, hparent⟩
+        exact ⟨hparent, hnext.mpr hretained⟩
     rw [KempRamgoolamGraph.retained, dif_pos h]
     change Survives (portalTree T) d j.castSucc v ↔
       v ∈ Finset.univ.filter (fun a =>
