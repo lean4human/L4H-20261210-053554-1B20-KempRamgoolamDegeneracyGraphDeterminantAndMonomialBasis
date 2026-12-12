@@ -65,9 +65,11 @@ private theorem ancestorTo_surjective {L : ℕ} (T : KempRamgoolamGraph L)
   by_cases h : i < j
   · obtain ⟨b, hb⟩ := T.parent_surjective ⟨i, h.trans_le hj⟩ a
     obtain ⟨v, hv⟩ := ancestorTo_surjective T j hj (i + 1) (Nat.succ_le_of_lt h) b
-    exact ⟨v, by
-      change ancestorTo T j hj v i hi = a
-      rw [ancestorTo, dif_pos h, hv, hb]⟩
+    change ancestorTo T j hj v (i + 1) (Nat.succ_le_of_lt h) = b at hv
+    refine ⟨v, ?_⟩
+    change ancestorTo T j hj v i hi = a
+    rw [ancestorTo, dif_pos h]
+    exact (congrArg (T.parent ⟨i, h.trans_le hj⟩) hv).trans hb
   · have heq : i = j := by omega
     subst i
     exact ⟨a, ancestorTo_self T j hj a⟩
