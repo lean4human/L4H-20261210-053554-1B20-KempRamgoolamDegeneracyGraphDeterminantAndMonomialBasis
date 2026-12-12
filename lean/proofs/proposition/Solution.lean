@@ -126,17 +126,20 @@ private theorem portal_survives {L : ℕ} (T : KempRamgoolamGraph L) (d : Fin L 
   · let j : Fin L := ⟨i, h⟩
     have hfilter : survivingChildren (portalTree T) d j v =
         (T.retained d (i + 1) (Nat.succ_le_of_lt h)).filter (fun w => T.parent j w = v) := by
-      ext w
-      simp only [survivingChildren, Finset.mem_filter, Finset.mem_univ, true_and,
-        portal_parent]
+      refine Finset.ext fun w => ?_
       have hnext : Survives (portalTree T) d j.succ w ↔
           w ∈ T.retained d (i + 1) (Nat.succ_le_of_lt h) :=
         portal_survives T d (i + 1) (Nat.succ_le_of_lt h) w
-      constructor
-      · rintro ⟨hparent, hsurvives⟩
-        exact ⟨hnext.mp hsurvives, hparent⟩
-      · rintro ⟨hretained, hparent⟩
-        exact ⟨hparent, hnext.mpr hretained⟩
+      calc
+        w ∈ survivingChildren (portalTree T) d j v ↔
+            Survives (portalTree T) d j.succ w ∧ T.parent j w = v := by
+          simp only [survivingChildren, survivalSet, Finset.mem_filter, Finset.mem_univ,
+            true_and, portal_parent, and_comm]
+        _ ↔ w ∈ T.retained d (i + 1) (Nat.succ_le_of_lt h) ∧ T.parent j w = v :=
+          and_congr hnext Iff.rfl
+        _ ↔ w ∈ (T.retained d (i + 1) (Nat.succ_le_of_lt h)).filter
+            (fun w => T.parent j w = v) :=
+          Finset.mem_filter.symm
     rw [KempRamgoolamGraph.retained, dif_pos h]
     change Survives (portalTree T) d j.castSucc v ↔
       v ∈ Finset.univ.filter (fun a =>
