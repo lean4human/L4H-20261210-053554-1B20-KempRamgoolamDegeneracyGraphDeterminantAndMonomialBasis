@@ -133,16 +133,14 @@ private theorem portal_survives {L : ℕ} (T : KempRamgoolamGraph L) (d : Fin L 
       calc
         w ∈ survivingChildren (portalTree T) d j v ↔
             (portalTree T).parent j w = v ∧ Survives (portalTree T) d j.succ w := by
-          unfold survivingChildren
-          exact Finset.mem_filter.trans
-            ⟨And.right, fun hw => ⟨Finset.mem_univ w, hw⟩⟩
+          simp only [survivingChildren, Finset.mem_filter, Finset.mem_univ, true_and]
         _ ↔ T.parent j w = v ∧ w ∈ T.retained d (i + 1) (Nat.succ_le_of_lt h) :=
           and_congr (by rw [portal_parent T j w]) hnext
         _ ↔ w ∈ T.retained d (i + 1) (Nat.succ_le_of_lt h) ∧ T.parent j w = v :=
           and_comm
         _ ↔ w ∈ (T.retained d (i + 1) (Nat.succ_le_of_lt h)).filter
-            (fun w => T.parent j w = v) :=
-          Finset.mem_filter.symm
+            (fun w => T.parent j w = v) := by
+          simp only [Finset.mem_filter]
     rw [KempRamgoolamGraph.retained, dif_pos h]
     change Survives (portalTree T) d j.castSucc v ↔
       v ∈ Finset.univ.filter (fun a =>
