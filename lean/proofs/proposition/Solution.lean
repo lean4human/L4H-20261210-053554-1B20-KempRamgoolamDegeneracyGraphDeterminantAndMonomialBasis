@@ -398,7 +398,7 @@ private theorem portal_monomial {n : ℕ} (T : KempRamgoolamGraph (n + 1))
     (ancestorTo_leaf T b (i.val + 1) (Nat.succ_le_of_lt i.isLt)).symm)
 
 /-- The two fixed Trureturing theorems transported to the frozen portal target. -/
-theorem wishpool_solution : wishpool_target_prop.{u} := by
+theorem wishpool_solution : wishpool_target_prop := by
   classical
   unfold wishpool_target_prop
   intro n T _
